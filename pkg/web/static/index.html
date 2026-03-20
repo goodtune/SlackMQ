@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SlackMQ Dashboard</title>
+<style>
+:root {
+  --bg-primary: #1a1a2e;
+  --bg-secondary: #16213e;
+  --bg-card: #0f3460;
+  --bg-input: #1a1a3e;
+  --text-primary: #e0e0e0;
+  --text-secondary: #a0a0b0;
+  --text-muted: #707080;
+  --border: #2a2a4e;
+  --accent: #4a9eff;
+  --green: #4caf50;
+  --green-bright: #66ff66;
+  --blue: #4a9eff;
+  --yellow: #ffca28;
+  --orange: #ff9800;
+  --red: #f44336;
+  --purple: #b388ff;
+  --gray: #9e9e9e;
+  --font-mono: "SF Mono", "Fira Code", "Cascadia Code", Consolas, monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- Header --- */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+}
+
+.header h1 {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.header h1 span {
+  color: var(--accent);
+}
+
+.connection-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--red);
+  transition: background 0.3s;
+}
+
+.status-dot.connected {
+  background: var(--green);
+  box-shadow: 0 0 6px var(--green);
+}
+
+/* --- Main Content --- */
+.main {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  flex: 1;
+  overflow: hidden;
+}
+
+@media (max-width: 800px) {
+  .main {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+}
+
+/* --- Left Panel --- */
+.left-panel {
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.panel-title {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+/* Topology tree */
+.topic-node {
+  margin-bottom: 12px;
+}
+
+.topic-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  cursor: default;
+}
+
+.topic-icon {
+  font-size: 14px;
+}
+
+.topic-name {
+  flex: 1;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.queue-list {
+  margin-left: 24px;
+  border-left: 2px solid var(--border);
+  padding-left: 12px;
+}
+
+.queue-node {
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.queue-node.paused {
+  border-color: var(--orange);
+  opacity: 0.7;
+}
+
+.queue-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.queue-name {
+  flex: 1;
+  color: var(--green);
+  font-weight: 500;
+}
+
+.queue-badge {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-weight: 600;
+}
+
+.badge-paused {
+  background: var(--orange);
+  color: #000;
+}
+
+.queue-stats {
+  display: flex;
+  gap: 12px;
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.queue-stats span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.queue-actions {
+  margin-top: 6px;
+}
+
+.queue-actions button {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.queue-actions button:hover {
+  background: var(--bg-card);
+  border-color: var(--accent);
+}
+
+.queue-actions button.btn-pause {
+  color: var(--orange);
+}
+
+.queue-actions button.btn-resume {
+  color: var(--green);
+}
+
+.dlq-info {
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--red);
+  padding-left: 4px;
+}
+
+/* --- Right Panel (Activity Feed) --- */
+.right-panel {
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.activity-feed {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.activity-entry {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.4;
+  transition: background 0.15s;
+}
+
+.activity-entry:hover {
+  background: var(--bg-secondary);
+}
+
+.activity-time {
+  color: var(--text-muted);
+  white-space: nowrap;
+  min-width: 80px;
+}
+
+.activity-icon {
+  min-width: 20px;
+  text-align: center;
+}
+
+.activity-text {
+  flex: 1;
+  word-break: break-word;
+}
+
+.activity-entry.type-published { color: var(--blue); }
+.activity-entry.type-delivered { color: var(--green); }
+.activity-entry.type-claimed { color: var(--yellow); }
+.activity-entry.type-locked { color: var(--yellow); }
+.activity-entry.type-acked { color: var(--green-bright); }
+.activity-entry.type-nacked { color: var(--orange); }
+.activity-entry.type-dead_lettered { color: var(--red); }
+.activity-entry.type-redelivered { color: var(--purple); }
+.activity-entry.type-topology_changed { color: var(--gray); }
+
+/* --- Bottom Bar --- */
+.bottom-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 8px 20px;
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-secondary);
+  flex-wrap: wrap;
+}
+
+.bottom-bar .stat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bottom-bar .stat-label {
+  color: var(--text-muted);
+}
+
+.bottom-bar .stat-value {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <h1>Slack<span>MQ</span> Dashboard</h1>
+  <div class="connection-status">
+    <div class="status-dot" id="statusDot"></div>
+    <span id="statusText">Disconnected</span>
+  </div>
+</header>
+
+<main class="main">
+  <section class="left-panel">
+    <div>
+      <div class="panel-title">Topology</div>
+      <div id="topologyTree">
+        <div class="empty-state">Loading topology...</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="right-panel">
+    <div class="panel-title">Live Activity</div>
+    <div class="activity-feed" id="activityFeed">
+      <div class="empty-state">Waiting for events...</div>
+    </div>
+  </section>
+</main>
+
+<footer class="bottom-bar">
+  <div class="stat">
+    <span class="stat-label">Topics:</span>
+    <span class="stat-value" id="statTopics">0</span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">Queues:</span>
+    <span class="stat-value" id="statQueues">0</span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">DLQs:</span>
+    <span class="stat-value" id="statDLQs">0</span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">In-flight:</span>
+    <span class="stat-value" id="statInFlight">0</span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">Uptime:</span>
+    <span class="stat-value" id="statUptime">--</span>
+  </div>
+</footer>
+
+<script>
+(function() {
+  "use strict";
+
+  // --- State ---
+  const MAX_ACTIVITY = 200;
+  let topology = { topics: [] };
+  let stats = { queues: [], broker: {} };
+  let activityEntries = [];
+  let eventSource = null;
+  let reconnectTimer = null;
+
+  // --- DOM references ---
+  const topologyTree = document.getElementById("topologyTree");
+  const activityFeed = document.getElementById("activityFeed");
+  const statusDot = document.getElementById("statusDot");
+  const statusText = document.getElementById("statusText");
+  const statTopics = document.getElementById("statTopics");
+  const statQueues = document.getElementById("statQueues");
+  const statDLQs = document.getElementById("statDLQs");
+  const statInFlight = document.getElementById("statInFlight");
+  const statUptime = document.getElementById("statUptime");
+
+  // --- Event icons ---
+  const eventIcons = {
+    published:        "\u{1F4E8}",
+    delivered:        "\u{1F4E6}",
+    claimed:          "\u{1F440}",
+    locked:           "\u{1F512}",
+    acked:            "\u{2705}",
+    nacked:           "\u{274C}",
+    dead_lettered:    "\u{1F480}",
+    redelivered:      "\u{1F504}",
+    topology_changed: "\u{1F527}"
+  };
+
+  // --- SSE Connection ---
+  function connectSSE() {
+    if (eventSource) {
+      eventSource.close();
+    }
+
+    eventSource = new EventSource("/events");
+
+    eventSource.onopen = function() {
+      statusDot.classList.add("connected");
+      statusText.textContent = "Connected";
+      if (reconnectTimer) {
+        clearTimeout(reconnectTimer);
+        reconnectTimer = null;
+      }
+    };
+
+    eventSource.onerror = function() {
+      statusDot.classList.remove("connected");
+      statusText.textContent = "Disconnected";
+      eventSource.close();
+      eventSource = null;
+      scheduleReconnect();
+    };
+
+    // Listen for all event types.
+    var eventTypes = [
+      "published", "delivered", "claimed", "locked",
+      "acked", "nacked", "dead_lettered", "redelivered",
+      "topology_changed"
+    ];
+
+    eventTypes.forEach(function(type) {
+      eventSource.addEventListener(type, function(e) {
+        try {
+          var event = JSON.parse(e.data);
+          event.type = type;
+          handleEvent(event);
+        } catch (err) {
+          console.error("Failed to parse SSE event:", err);
+        }
+      });
+    });
+  }
+
+  function scheduleReconnect() {
+    if (!reconnectTimer) {
+      reconnectTimer = setTimeout(function() {
+        reconnectTimer = null;
+        connectSSE();
+      }, 3000);
+    }
+  }
+
+  // --- Event handling ---
+  function handleEvent(event) {
+    addActivityEntry(event);
+
+    if (event.type === "topology_changed") {
+      fetchTopology();
+      fetchStats();
+    }
+
+    // Refresh stats on delivery lifecycle events.
+    if (["delivered", "acked", "nacked", "dead_lettered", "redelivered"].indexOf(event.type) !== -1) {
+      fetchStats();
+    }
+  }
+
+  // --- Activity Feed ---
+  function addActivityEntry(event) {
+    activityEntries.unshift(event);
+    if (activityEntries.length > MAX_ACTIVITY) {
+      activityEntries = activityEntries.slice(0, MAX_ACTIVITY);
+    }
+    renderActivityFeed();
+  }
+
+  function renderActivityFeed() {
+    if (activityEntries.length === 0) {
+      activityFeed.innerHTML = '<div class="empty-state">Waiting for events...</div>';
+      return;
+    }
+
+    var html = "";
+    for (var i = 0; i < activityEntries.length; i++) {
+      var entry = activityEntries[i];
+      var time = formatTime(entry.timestamp);
+      var icon = eventIcons[entry.type] || "\u{2022}";
+      var desc = formatEventDescription(entry);
+      var typeClass = "type-" + entry.type;
+
+      html += '<div class="activity-entry ' + typeClass + '">'
+            + '<span class="activity-time">' + escapeHtml(time) + '</span>'
+            + '<span class="activity-icon">' + icon + '</span>'
+            + '<span class="activity-text">' + escapeHtml(desc) + '</span>'
+            + '</div>';
+    }
+    activityFeed.innerHTML = html;
+  }
+
+  function formatEventDescription(event) {
+    var queue = event.queue_channel || "";
+    var topic = event.topic_channel || "";
+    var text = event.message_text || "";
+    if (text.length > 60) {
+      text = text.substring(0, 57) + "...";
+    }
+
+    switch (event.type) {
+      case "published":
+        return topic + " " + (text ? '"' + text + '"' : "message published");
+      case "delivered":
+        return queue + " <- " + topic + (text ? ' "' + text + '"' : "");
+      case "claimed":
+        return queue + " claimed" + (event.detail && event.detail.claimed_by ? " by " + event.detail.claimed_by : "");
+      case "locked":
+        return queue + " locked";
+      case "acked":
+        return queue + " message acknowledged";
+      case "nacked":
+        return queue + " message rejected";
+      case "dead_lettered":
+        return queue + " sent to DLQ";
+      case "redelivered":
+        return queue + " message redelivered" + (event.detail && event.detail.attempt ? " (attempt " + event.detail.attempt + ")" : "");
+      case "topology_changed":
+        return "Topology updated" + (event.detail && event.detail.action ? ": " + event.detail.action : "");
+      default:
+        return event.type + " " + queue;
+    }
+  }
+
+  // --- Topology ---
+  function renderTopology() {
+    if (!topology.topics || topology.topics.length === 0) {
+      topologyTree.innerHTML = '<div class="empty-state">No topics registered</div>';
+      return;
+    }
+
+    var html = "";
+    for (var i = 0; i < topology.topics.length; i++) {
+      var topic = topology.topics[i];
+      html += '<div class="topic-node">';
+      html += '<div class="topic-header">';
+      html += '<span class="topic-icon">\u{1F4E2}</span>';
+      html += '<span class="topic-name">#' + escapeHtml(topic.channel_name) + '</span>';
+      html += '<span style="color:var(--text-muted);font-size:11px">' + escapeHtml(topic.channel_id) + '</span>';
+      html += '</div>';
+
+      if (topic.subscribers && topic.subscribers.length > 0) {
+        html += '<div class="queue-list">';
+        for (var j = 0; j < topic.subscribers.length; j++) {
+          var sub = topic.subscribers[j];
+          var queueStats = getQueueStats(sub.queue_id);
+          var pausedClass = sub.paused ? " paused" : "";
+
+          html += '<div class="queue-node' + pausedClass + '">';
+          html += '<div class="queue-header">';
+          html += '<span class="queue-name">#' + escapeHtml(sub.queue_name) + '</span>';
+          if (sub.paused) {
+            html += '<span class="queue-badge badge-paused">PAUSED</span>';
+          }
+          html += '</div>';
+
+          html += '<div class="queue-stats">';
+          html += '<span>delivered: ' + (queueStats ? queueStats.delivered : 0) + '</span>';
+          html += '<span>in-flight: ' + (queueStats ? queueStats.in_flight : 0) + '</span>';
+          html += '<span>acked: ' + (queueStats ? queueStats.acked : 0) + '</span>';
+          html += '<span>nacked: ' + (queueStats ? queueStats.nacked : 0) + '</span>';
+          html += '</div>';
+
+          html += '<div class="queue-actions">';
+          if (sub.paused) {
+            html += '<button class="btn-resume" onclick="window._smq.resumeQueue(\'' + escapeHtml(sub.queue_id) + '\')">Resume</button>';
+          } else {
+            html += '<button class="btn-pause" onclick="window._smq.pauseQueue(\'' + escapeHtml(sub.queue_id) + '\')">Pause</button>';
+          }
+          html += '</div>';
+
+          if (sub.dlq) {
+            html += '<div class="dlq-info">DLQ: #' + escapeHtml(sub.dlq.channel_name) + '</div>';
+          }
+
+          html += '</div>';
+        }
+        html += '</div>';
+      }
+
+      html += '</div>';
+    }
+
+    topologyTree.innerHTML = html;
+  }
+
+  function getQueueStats(queueID) {
+    if (!stats.queues) return null;
+    for (var i = 0; i < stats.queues.length; i++) {
+      if (stats.queues[i].queue_id === queueID) {
+        return stats.queues[i];
+      }
+    }
+    return null;
+  }
+
+  // --- Bottom bar ---
+  function updateBottomBar() {
+    var topicCount = topology.topics ? topology.topics.length : 0;
+    var queueCount = 0;
+    var dlqCount = 0;
+    var totalInFlight = 0;
+
+    if (topology.topics) {
+      for (var i = 0; i < topology.topics.length; i++) {
+        var subs = topology.topics[i].subscribers;
+        if (subs) {
+          queueCount += subs.length;
+          for (var j = 0; j < subs.length; j++) {
+            if (subs[j].dlq) dlqCount++;
+          }
+        }
+      }
+    }
+
+    if (stats.queues) {
+      for (var k = 0; k < stats.queues.length; k++) {
+        totalInFlight += stats.queues[k].in_flight || 0;
+      }
+    }
+
+    statTopics.textContent = topicCount;
+    statQueues.textContent = queueCount;
+    statDLQs.textContent = dlqCount;
+    statInFlight.textContent = totalInFlight;
+
+    if (stats.broker && stats.broker.uptime_seconds) {
+      statUptime.textContent = formatUptime(stats.broker.uptime_seconds);
+    } else {
+      statUptime.textContent = "--";
+    }
+  }
+
+  // --- API calls ---
+  function fetchTopology() {
+    fetch("/api/topology")
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        topology = data;
+        renderTopology();
+        updateBottomBar();
+      })
+      .catch(function(err) {
+        console.error("Failed to fetch topology:", err);
+      });
+  }
+
+  function fetchStats() {
+    fetch("/api/stats")
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        stats = data;
+        renderTopology();
+        updateBottomBar();
+      })
+      .catch(function(err) {
+        console.error("Failed to fetch stats:", err);
+      });
+  }
+
+  // --- Pause/Resume ---
+  window._smq = {
+    pauseQueue: function(queueID) {
+      fetch("/api/queues/" + queueID + "/pause", { method: "POST" })
+        .then(function() {
+          fetchTopology();
+          fetchStats();
+        })
+        .catch(function(err) {
+          console.error("Failed to pause queue:", err);
+        });
+    },
+    resumeQueue: function(queueID) {
+      fetch("/api/queues/" + queueID + "/resume", { method: "POST" })
+        .then(function() {
+          fetchTopology();
+          fetchStats();
+        })
+        .catch(function(err) {
+          console.error("Failed to resume queue:", err);
+        });
+    }
+  };
+
+  // --- Utilities ---
+  function formatTime(ts) {
+    if (!ts) return "";
+    try {
+      var d = new Date(ts);
+      return d.toLocaleTimeString("en-US", { hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    } catch (e) {
+      return ts;
+    }
+  }
+
+  function formatUptime(seconds) {
+    var d = Math.floor(seconds / 86400);
+    var h = Math.floor((seconds % 86400) / 3600);
+    var m = Math.floor((seconds % 3600) / 60);
+    if (d > 0) return d + "d " + h + "h " + m + "m";
+    if (h > 0) return h + "h " + m + "m";
+    return m + "m";
+  }
+
+  function escapeHtml(str) {
+    if (!str) return "";
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  // --- Init ---
+  fetchTopology();
+  fetchStats();
+  connectSSE();
+})();
+</script>
+</body>
+</html>
