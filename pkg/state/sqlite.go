@@ -278,6 +278,32 @@ func (s *SQLiteStore) GetDelivery(ctx context.Context, sourceTS, topicID, queueI
 	return scanDelivery(row)
 }
 
+func (s *SQLiteStore) GetDeliveryByQueueTS(ctx context.Context, queueID, queueTS string) (*DeliveryRecord, error) {
+	row := s.db.QueryRowContext(ctx,
+		`SELECT source_ts, topic_id, queue_id, queue_ts, attempt, status, claimed_by, claimed_at, resolved_at, created_at
+		 FROM delivery_log WHERE queue_id = ? AND queue_ts = ?`,
+		queueID, queueTS,
+	)
+	return scanDelivery(row)
+}
+
+func (s *SQLiteStore) UpdateDeliveryRedelivered(ctx context.Context, sourceTS, topicID, queueID, newQueueTS string, newAttempt int) error {
+	now := time.Now().UTC().Format(timeLayout)
+	res, err := s.db.ExecContext(ctx,
+		`UPDATE delivery_log SET queue_ts = ?, attempt = ?, status = 'delivered', claimed_by = NULL, claimed_at = NULL, resolved_at = NULL, created_at = ?
+		 WHERE source_ts = ? AND topic_id = ? AND queue_id = ?`,
+		newQueueTS, newAttempt, now, sourceTS, topicID, queueID,
+	)
+	if err != nil {
+		return fmt.Errorf("update delivery for redelivery: %w", err)
+	}
+	n, _ := res.RowsAffected()
+	if n == 0 {
+		return fmt.Errorf("delivery record for source_ts=%s topic=%s queue=%s not found", sourceTS, topicID, queueID)
+	}
+	return nil
+}
+
 func (s *SQLiteStore) GetInflightDeliveries(ctx context.Context) ([]DeliveryRecord, error) {
 	rows, err := s.db.QueryContext(ctx,
 		`SELECT source_ts, topic_id, queue_id, queue_ts, attempt, status, claimed_by, claimed_at, resolved_at, created_at

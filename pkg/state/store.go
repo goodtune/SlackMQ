@@ -86,6 +86,8 @@ type Store interface {
 	SetClaimed(ctx context.Context, sourceTS, topicID, queueID, claimedBy string) error
 	GetDelivery(ctx context.Context, sourceTS, topicID, queueID string) (*DeliveryRecord, error)
 	GetInflightDeliveries(ctx context.Context) ([]DeliveryRecord, error)
+	GetDeliveryByQueueTS(ctx context.Context, queueID, queueTS string) (*DeliveryRecord, error)
+	UpdateDeliveryRedelivered(ctx context.Context, sourceTS, topicID, queueID, newQueueTS string, newAttempt int) error
 	GetDeliveryStats(ctx context.Context, queueID string) (*QueueStats, error)
 	GetDailyStats(ctx context.Context, since time.Time) ([]TopicStats, error)
 
