@@ -296,6 +296,18 @@ func (f *FakeSlack) GetBookmarks(channelID string) []map[string]any {
 	return result
 }
 
+// GetChannelTopic returns the topic string for a channel.
+func (f *FakeSlack) GetChannelTopic(channelID string) string {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+
+	ch, ok := f.channels[channelID]
+	if !ok {
+		return ""
+	}
+	return ch.Topic
+}
+
 // IsMember checks if a user is a member of a channel.
 func (f *FakeSlack) IsMember(channelID, userID string) bool {
 	f.mu.RLock()

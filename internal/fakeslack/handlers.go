@@ -24,6 +24,7 @@ func (f *FakeSlack) registerHandlers(mux *http.ServeMux) {
 	mux.HandleFunc("/api/views.open", f.handleViewsOpen)
 	mux.HandleFunc("/api/views.update", f.handleViewsUpdate)
 	mux.HandleFunc("/api/views.publish", f.handleViewsPublish)
+	mux.HandleFunc("/api/conversations.setTopic", f.handleConversationsSetTopic)
 	mux.HandleFunc("/api/bookmarks.add", f.handleBookmarksAdd)
 	mux.HandleFunc("/api/pins.add", f.handlePinsAdd)
 	mux.HandleFunc("/api/users.info", f.handleUsersInfo)
@@ -804,6 +805,35 @@ func (f *FakeSlack) handleViewsPublish(w http.ResponseWriter, r *http.Request) {
 			"title":       viewData["title"],
 			"blocks":      viewData["blocks"],
 			"external_id": view.ExternalID,
+		},
+	})
+}
+
+// handleConversationsSetTopic handles POST /api/conversations.setTopic
+func (f *FakeSlack) handleConversationsSetTopic(w http.ResponseWriter, r *http.Request) {
+	params := parseParams(r)
+	channelID := params.Get("channel")
+	topic := params.Get("topic")
+
+	if channelID == "" {
+		jsonError(w, "channel_not_found")
+		return
+	}
+
+	f.mu.Lock()
+	ch, ok := f.channels[channelID]
+	if !ok {
+		f.mu.Unlock()
+		jsonError(w, "channel_not_found")
+		return
+	}
+	ch.Topic = topic
+	f.mu.Unlock()
+
+	jsonOK(w, map[string]any{
+		"channel": map[string]any{
+			"id":    channelID,
+			"topic": map[string]any{"value": topic, "creator": "", "last_set": 0},
 		},
 	})
 }
