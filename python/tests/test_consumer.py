@@ -1,4 +1,4 @@
-"""Tests for slackmq.consumer."""
+"""Tests for pyslackmq.consumer."""
 
 from __future__ import annotations
 
@@ -11,9 +11,9 @@ import pytest
 
 from slack_sdk.errors import SlackApiError
 
-from slackmq.consumer import Consumer
-from slackmq.protocol import BrokerMetadata, Delivery
-from slackmq.reactions import (
+from pyslackmq.consumer import Consumer
+from pyslackmq.protocol import BrokerMetadata, Delivery
+from pyslackmq.reactions import (
     REACTION_ACKED,
     REACTION_CLAIMED,
     REACTION_DELIVERED,
@@ -213,7 +213,7 @@ class TestWaitForLock:
             },
         ]
         c = Consumer(mock_client, "C002")
-        with patch("slackmq.consumer.time") as mock_time:
+        with patch("pyslackmq.consumer.time") as mock_time:
             # First call to monotonic() returns 0 (before deadline check),
             # second returns 0.5 (still within timeout), third returns 11 (past timeout)
             # But we need lock to appear on second iteration.
@@ -234,7 +234,7 @@ class TestWaitForLock:
             "message": {"reactions": [{"name": "eyes", "count": 1}]}
         }
         c = Consumer(mock_client, "C002")
-        with patch("slackmq.consumer.time") as mock_time:
+        with patch("pyslackmq.consumer.time") as mock_time:
             call_count = 0
 
             def fake_monotonic():
@@ -257,7 +257,7 @@ class TestWaitForLock:
             {"message": {"reactions": [{"name": "lock", "count": 1}]}},
         ]
         c = Consumer(mock_client, "C002")
-        with patch("slackmq.consumer.time") as mock_time:
+        with patch("pyslackmq.consumer.time") as mock_time:
             call_count = 0
 
             def fake_monotonic():
@@ -379,7 +379,7 @@ class TestConsume:
             if call_count >= 1:
                 raise KeyboardInterrupt("stop test loop")
 
-        with patch("slackmq.consumer.time") as mock_time:
+        with patch("pyslackmq.consumer.time") as mock_time:
             mock_time.sleep = fake_sleep
             mock_time.monotonic = time.monotonic
 
@@ -415,7 +415,7 @@ class TestConsume:
             if call_count >= 1:
                 raise KeyboardInterrupt("stop")
 
-        with patch("slackmq.consumer.time") as mock_time:
+        with patch("pyslackmq.consumer.time") as mock_time:
             mock_time.sleep = fake_sleep
             mock_time.monotonic = time.monotonic
             with pytest.raises(KeyboardInterrupt):
@@ -459,7 +459,7 @@ class TestConsume:
             # Immediately expire the timeout
             return 100.0
 
-        with patch("slackmq.consumer.time") as mock_time:
+        with patch("pyslackmq.consumer.time") as mock_time:
             mock_time.sleep = fake_sleep
             mock_time.monotonic = fake_monotonic
             with pytest.raises(KeyboardInterrupt):
@@ -512,8 +512,8 @@ class TestConsumeAsync:
             if call_count >= 1:
                 raise KeyboardInterrupt("stop")
 
-        with patch("slackmq.consumer.asyncio.sleep", fake_async_sleep), \
-             patch("slackmq.consumer.time") as mock_time:
+        with patch("pyslackmq.consumer.asyncio.sleep", fake_async_sleep), \
+             patch("pyslackmq.consumer.time") as mock_time:
             mock_time.monotonic = time.monotonic
             mock_time.sleep = MagicMock()
             with pytest.raises(KeyboardInterrupt):

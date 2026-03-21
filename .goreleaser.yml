@@ -1,0 +1,66 @@
+version: 2
+
+project_name: smqbroker
+
+before:
+  hooks:
+    - go mod tidy
+    - go vet ./...
+
+builds:
+  - id: smqbroker
+    main: ./cmd/smqbroker
+    binary: smqbroker
+    env:
+      - CGO_ENABLED=0
+    ldflags:
+      - -s -w -X main.version={{.Version}}
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+
+archives:
+  - id: smqbroker
+    builds:
+      - smqbroker
+    format: tar.gz
+    format_overrides:
+      - goos: windows
+        format: zip
+    files:
+      - README.md
+      - LICENSE*
+      - smqbroker.yaml
+
+dockers:
+  - image_templates:
+      - "ghcr.io/goodtune/slackmq:{{ .Tag }}"
+      - "ghcr.io/goodtune/slackmq:latest"
+    dockerfile: Dockerfile.goreleaser
+    build_flag_templates:
+      - "--platform=linux/amd64"
+    goos: linux
+    goarch: amd64
+
+checksum:
+  name_template: "checksums.txt"
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^ci:"
+      - "^chore:"
+
+release:
+  github:
+    owner: goodtune
+    name: SlackMQ
+  draft: false
+  prerelease: auto

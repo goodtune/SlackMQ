@@ -1,6 +1,6 @@
-"""Tests for slackmq.reactions."""
+"""Tests for pyslackmq.reactions."""
 
-from slackmq.reactions import (
+from pyslackmq.reactions import (
     INELIGIBLE_REACTIONS,
     REACTION_ACKED,
     REACTION_CLAIMED,

@@ -2,7 +2,7 @@ import os
 
 from slack_sdk import WebClient
 
-from slackmq import Publisher
+from pyslackmq import Publisher
 
 token = os.environ["SLACK_BOT_TOKEN"]
 channel = os.environ.get("SMQ_TOPIC_CHANNEL", "order-events")

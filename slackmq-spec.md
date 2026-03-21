@@ -1073,7 +1073,7 @@ slackmq/
 │       ├── blockkit.go             # Block Kit builder helpers
 │       └── chanref.go              # Parse Slack channel references (<#C123|name>)
 ├── python/
-│   ├── slackmq/
+│   ├── pyslackmq/
 │   │   ├── __init__.py
 │   │   ├── publisher.py
 │   │   ├── consumer.py
@@ -1192,7 +1192,7 @@ That works too. The broker doesn't care who posted it or what it says.
 ### Consume (Python)
 
 ```python
-from slackmq import Consumer
+from pyslackmq import Consumer
 
 def handle(delivery):
     try:

@@ -2,7 +2,7 @@ import os
 
 from slack_sdk import WebClient
 
-from slackmq import Consumer
+from pyslackmq import Consumer
 
 token = os.environ["SLACK_BOT_TOKEN"]
 channel = os.environ.get("SMQ_QUEUE_CHANNEL", "billing")
