@@ -4,11 +4,49 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"sync"
 
 	"github.com/garysassano/slackmq/pkg/broker"
 	"github.com/garysassano/slackmq/pkg/state"
 	"github.com/slack-go/slack"
 )
+
+// recentEventBuffer maintains a ring buffer of recent broker events.
+type recentEventBuffer struct {
+	mu     sync.RWMutex
+	events []broker.Event
+	maxLen int
+}
+
+func newRecentEventBuffer(maxLen int) *recentEventBuffer {
+	return &recentEventBuffer{maxLen: maxLen}
+}
+
+func (b *recentEventBuffer) run(bus *broker.EventBus) {
+	ch := bus.Subscribe("app_home_recent", 128)
+	for event := range ch {
+		b.mu.Lock()
+		b.events = append(b.events, event)
+		if len(b.events) > b.maxLen {
+			b.events = b.events[len(b.events)-b.maxLen:]
+		}
+		b.mu.Unlock()
+	}
+}
+
+func (b *recentEventBuffer) get(n int) []broker.Event {
+	b.mu.RLock()
+	defer b.mu.RUnlock()
+	if n > len(b.events) {
+		n = len(b.events)
+	}
+	// Return most recent n events, newest first.
+	result := make([]broker.Event, n)
+	for i := 0; i < n; i++ {
+		result[i] = b.events[len(b.events)-1-i]
+	}
+	return result
+}
 
 // HandleAppHomeOpened publishes the App Home tab for a user.
 func (h *Handler) HandleAppHomeOpened(userID string) error {
@@ -189,30 +227,12 @@ func (h *Handler) buildSubscriptionCard(ctx context.Context, sub state.Subscript
 	return blocks
 }
 
-// getRecentEvents reads recent events from the event bus channel (non-blocking).
+// getRecentEvents returns recent events from the ring buffer.
 func (h *Handler) getRecentEvents(maxEvents int) []broker.Event {
-	if h.bus == nil {
+	if h.recentEvents == nil {
 		return nil
 	}
-
-	// We use a dedicated subscriber for App Home. It reads whatever events
-	// are buffered. This is a best-effort feed.
-	ch := h.bus.Subscribe("app_home_feed", 64)
-	defer h.bus.Unsubscribe("app_home_feed")
-
-	var events []broker.Event
-	for i := 0; i < maxEvents; i++ {
-		select {
-		case e, ok := <-ch:
-			if !ok {
-				return events
-			}
-			events = append(events, e)
-		default:
-			return events
-		}
-	}
-	return events
+	return h.recentEvents.get(maxEvents)
 }
 
 // formatEvent formats a broker event into a human-readable line.

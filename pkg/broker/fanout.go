@@ -64,9 +64,13 @@ func (f *FanOut) HandleMessage(ctx context.Context, topicID, messageTS, text str
 			continue
 		}
 
-		// Post message to queue channel.
+		// Post message to queue channel, including blocks if present.
+		msgOpts := []slack.MsgOption{slack.MsgOptionText(text, false)}
+		if len(blocks) > 0 {
+			msgOpts = append(msgOpts, slack.MsgOptionBlocks(blocks...))
+		}
 		_, queueTS, err := f.client.PostMessageContext(ctx, sub.QueueID,
-			slack.MsgOptionText(text, false),
+			msgOpts...,
 		)
 		if err != nil {
 			f.logger.Error().Err(err).

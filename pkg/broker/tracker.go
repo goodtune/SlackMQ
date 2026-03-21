@@ -122,7 +122,9 @@ func (t *Tracker) handleClaim(ctx context.Context, channelID, messageTS, userID 
 		t.logger.Error().Err(err).
 			Str("channel", channelID).
 			Str("ts", messageTS).
-			Msg("failed to add :lock: reaction")
+			Msg("failed to add :lock: reaction, rolling back to delivered")
+		// Rollback status so the message becomes eligible again.
+		_ = t.store.UpdateDeliveryStatus(ctx, delivery.SourceTS, delivery.TopicID, delivery.QueueID, "delivered")
 		return err
 	}
 

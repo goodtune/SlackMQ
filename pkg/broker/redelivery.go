@@ -78,6 +78,12 @@ func (r *Redelivery) Sweep(ctx context.Context) error {
 			if now.Sub(d.CreatedAt) > r.claimTimeout {
 				shouldRedeliver = true
 			}
+		case "claimed":
+			// Lock-acquire timeout: consumer added :eyes: but broker failed to add :lock:.
+			// Use claim timeout since this is effectively an unclaimed message.
+			if now.Sub(d.CreatedAt) > r.claimTimeout {
+				shouldRedeliver = true
+			}
 		case "locked":
 			// Processing timeout: consumer claimed but hasn't ACKed/NACKed.
 			if d.ClaimedAt != nil && now.Sub(*d.ClaimedAt) > r.processingTimeout {

@@ -205,6 +205,15 @@ class Consumer:
         if not self._claim_message(ts):
             return
         if not self._wait_for_lock(ts):
+            # Clean up :eyes: so the message becomes eligible again
+            try:
+                self._client.reactions_remove(
+                    channel=self._channel_id,
+                    timestamp=ts,
+                    name="eyes",
+                )
+            except Exception:
+                pass  # Best effort cleanup
             return
         meta = self._parse_broker_metadata(ts)
         delivery = self._build_delivery(msg, meta)
@@ -219,6 +228,14 @@ class Consumer:
         if not self._claim_message(ts):
             return
         if not self._wait_for_lock(ts):
+            try:
+                self._client.reactions_remove(
+                    channel=self._channel_id,
+                    timestamp=ts,
+                    name="eyes",
+                )
+            except Exception:
+                pass
             return
         meta = self._parse_broker_metadata(ts)
         delivery = self._build_delivery(msg, meta)

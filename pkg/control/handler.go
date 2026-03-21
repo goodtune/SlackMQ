@@ -14,20 +14,27 @@ import (
 // Handler dispatches /smq slash commands and interaction callbacks for the
 // SlackMQ control plane.
 type Handler struct {
-	client    *slack.Client
-	bus       *broker.EventBus
-	store     state.Store
-	controlCh string // control channel ID
+	client       *slack.Client
+	bus          *broker.EventBus
+	store        state.Store
+	controlCh    string // control channel ID
+	recentEvents *recentEventBuffer
 }
 
 // NewHandler creates a new control-plane Handler.
 func NewHandler(client *slack.Client, bus *broker.EventBus, store state.Store, controlCh string) *Handler {
-	return &Handler{
-		client:    client,
-		bus:       bus,
-		store:     store,
-		controlCh: controlCh,
+	h := &Handler{
+		client:       client,
+		bus:          bus,
+		store:        store,
+		controlCh:    controlCh,
+		recentEvents: newRecentEventBuffer(50),
 	}
+	// Start a long-lived subscriber to accumulate recent events.
+	if bus != nil {
+		go h.recentEvents.run(bus)
+	}
+	return h
 }
 
 // HandleSlashCommand dispatches /smq subcommands.

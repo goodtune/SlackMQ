@@ -111,7 +111,10 @@ func (b *SSEBroadcaster) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		case <-client.done:
 			return
-		case event := <-client.ch:
+		case event, ok := <-client.ch:
+			if !ok {
+				return
+			}
 			data, err := json.Marshal(event)
 			if err != nil {
 				continue
