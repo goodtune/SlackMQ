@@ -5,7 +5,7 @@ The Python SDK provides `Publisher` and `Consumer` classes for interacting with 
 ## Installation
 
 ```bash
-pip install slackmq
+pip install pyslackmq
 ```
 
 Or install from source:
@@ -20,7 +20,7 @@ pip install -e ".[dev]"
 ```python
 import os
 from slack_sdk import WebClient
-from slackmq import Publisher
+from pyslackmq import Publisher
 
 client = WebClient(os.environ["SLACK_BOT_TOKEN"])
 pub = Publisher(client, "order-events")
@@ -34,7 +34,7 @@ print(f"Published message: ts={ts}")
 ```python
 import os
 from slack_sdk import WebClient
-from slackmq import Consumer
+from pyslackmq import Consumer
 
 client = WebClient(os.environ["SLACK_BOT_TOKEN"])
 consumer = Consumer(client, "billing")

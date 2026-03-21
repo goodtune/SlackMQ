@@ -1,4 +1,4 @@
-"""Tests for slackmq.publisher."""
+"""Tests for pyslackmq.publisher."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from slackmq.publisher import Publisher
+from pyslackmq.publisher import Publisher
 
 
 class TestPublisherInit:

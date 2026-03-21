@@ -10,8 +10,8 @@ from typing import Awaitable, Callable
 from slack_sdk import WebClient
 from slack_sdk.errors import SlackApiError
 
-from slackmq.protocol import BrokerMetadata, Delivery
-from slackmq.reactions import (
+from pyslackmq.protocol import BrokerMetadata, Delivery
+from pyslackmq.reactions import (
     REACTION_ACKED,
     REACTION_CLAIMED,
     REACTION_DELIVERED,

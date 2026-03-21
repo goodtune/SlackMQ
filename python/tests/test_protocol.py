@@ -1,10 +1,10 @@
-"""Tests for slackmq.protocol."""
+"""Tests for pyslackmq.protocol."""
 
 import json
 
 import pytest
 
-from slackmq.protocol import BrokerMetadata, Delivery
+from pyslackmq.protocol import BrokerMetadata, Delivery
 
 
 # ── BrokerMetadata ───────────────────────────────────────────────────

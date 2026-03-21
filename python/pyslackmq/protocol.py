@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from slackmq.consumer import Consumer
+    from pyslackmq.consumer import Consumer
 
 
 @dataclass

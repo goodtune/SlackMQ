@@ -446,7 +446,7 @@ Optional. Dedicated test workspace. Not part of the default test suite.
 | 2 | `state` | `pkg/state/` (Store interface, SQLite, migrations) | — |
 | 3 | `fake-slack` | `internal/fakeslack/` | 1 |
 | 4 | `sdk-go` | `pkg/publisher/`, `pkg/consumer/` | 1, 3 |
-| 5 | `sdk-py` | `python/slackmq/` | — |
+| 5 | `sdk-py` | `python/pyslackmq/` | — |
 | 6 | `broker-core` | `pkg/broker/`, `config/`, `cmd/smqbroker/` | 1, 2, 3 |
 | 7 | `control-plane` | `pkg/control/` | 6 |
 | 8 | `web-ui` | `pkg/web/` (HTTP, SSE, dashboard) | 6 |
