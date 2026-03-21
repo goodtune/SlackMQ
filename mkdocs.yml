@@ -55,3 +55,6 @@ nav:
       - Go SDK: sdks/go.md
       - Python SDK: sdks/python.md
   - Deployment: deployment.md
+  - Specifications:
+      - Protocol Spec: specs/protocol-spec.md
+      - Implementation Design: specs/implementation-design.md

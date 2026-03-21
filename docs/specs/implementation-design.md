@@ -2,7 +2,7 @@
 
 **Date:** 2026-03-21
 **Status:** Approved
-**Source Spec:** `slackmq-spec.md` (v0.1.0-draft)
+**Source Spec:** [`protocol-spec.md`](protocol-spec.md) (v0.1.0-draft)
 
 ---
 
