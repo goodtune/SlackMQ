@@ -8,10 +8,10 @@ import (
 )
 
 // ResolveChannel resolves a channel identifier (name or ID) to a channel ID.
-// If the input starts with "C", it is treated as an ID and returned as-is.
+// If the input starts with "C" or "G", it is treated as an ID and returned as-is.
 // Otherwise, it searches conversations.list for a matching name.
 func ResolveChannel(client *slack.Client, nameOrID string) (string, error) {
-	if strings.HasPrefix(nameOrID, "C") {
+	if strings.HasPrefix(nameOrID, "C") || strings.HasPrefix(nameOrID, "G") {
 		return nameOrID, nil
 	}
 

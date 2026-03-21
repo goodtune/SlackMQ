@@ -98,31 +98,13 @@ func TestPublish_ChannelNotFound(t *testing.T) {
 	fake := fakeslack.New()
 	defer fake.Close()
 
-	// Don't create the channel — client will try to post to a non-existent one
 	client := slack.New("xoxb-fake-token", slack.OptionAPIURL(fake.URL()))
 
-	// Use a channel ID so it bypasses name resolution
-	pub := &publisher.Publisher{}
-	_ = pub // We can't set private fields, so create via NewPublisher with a real channel, then test posting failure
-
-	// Instead, create with a known ID and then test posting to it after deleting
-	// Actually, let's just test that posting to a non-existent channel returns an error
-	// We'll create the publisher with an ID that doesn't exist as a channel
-	fake.CreateChannel("C_EXISTS", "exists")
-	pub2, err := publisher.NewPublisher(client, "C_EXISTS")
-	if err != nil {
-		t.Fatalf("NewPublisher failed: %v", err)
+	// Try to resolve a channel name that doesn't exist
+	_, err := publisher.NewPublisher(client, "nonexistent-channel")
+	if err == nil {
+		t.Fatal("expected error when resolving nonexistent channel name")
 	}
-
-	// Post should succeed to existing channel
-	ts, err := pub2.Publish(context.Background(), "test")
-	if err != nil {
-		t.Fatalf("Publish to existing channel failed: %v", err)
-	}
-	if ts == "" {
-		t.Fatal("expected non-empty ts")
-	}
-	drainEvents(fake, 1)
 }
 
 func TestPublishBlocks(t *testing.T) {

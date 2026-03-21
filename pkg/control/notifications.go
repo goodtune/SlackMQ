@@ -4,9 +4,11 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/garysassano/slackmq/pkg/broker"
+	"github.com/rs/zerolog/log"
 	"github.com/slack-go/slack"
 )
 
@@ -17,6 +19,7 @@ type Notifier struct {
 	bus       *broker.EventBus
 	controlCh string
 	stopCh    chan struct{}
+	stopOnce  sync.Once
 }
 
 // NewNotifier creates a new lifecycle event notifier.
@@ -52,9 +55,11 @@ func (n *Notifier) Start(ctx context.Context) {
 	}()
 }
 
-// Stop stops the notifier.
+// Stop stops the notifier. Safe to call multiple times.
 func (n *Notifier) Stop() {
-	close(n.stopCh)
+	n.stopOnce.Do(func() {
+		close(n.stopCh)
+	})
 }
 
 // handleEvent routes an event to the appropriate notification builder.
@@ -74,10 +79,13 @@ func (n *Notifier) handleEvent(event broker.Event) {
 		return
 	}
 
-	n.client.PostMessage(n.controlCh,
+	_, _, err := n.client.PostMessage(n.controlCh,
 		slack.MsgOptionBlocks(blocks...),
 		slack.MsgOptionText(fmt.Sprintf("SlackMQ: %s", event.Type), false),
 	)
+	if err != nil {
+		log.Error().Err(err).Str("event", string(event.Type)).Msg("failed to post notification")
+	}
 }
 
 // buildTopologyChangedNotification builds a notification for topology changes.
@@ -150,7 +158,10 @@ func (n *Notifier) buildDeadLetterNotification(event broker.Event) []slack.Block
 
 // BuildConsumerStallNotification builds a notification for consumer stall warnings.
 func BuildConsumerStallNotification(queueChannel, messageTS string, claimedDuration, timeout time.Duration) []slack.Block {
-	pct := int(claimedDuration.Seconds() / timeout.Seconds() * 100)
+	pct := 0
+	if timeout > 0 {
+		pct = int(claimedDuration.Seconds() / timeout.Seconds() * 100)
+	}
 
 	text := fmt.Sprintf(":warning: *Consumer Stall Warning*\nQueue: <#%s>\nMessage: `%s`\nClaimed for: %s (%d%% of timeout)",
 		queueChannel, messageTS,

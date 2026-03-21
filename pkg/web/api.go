@@ -3,6 +3,7 @@ package web
 import (
 	"encoding/json"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -295,5 +296,5 @@ func formatUptime(d time.Duration) string {
 }
 
 func itoa(i int) string {
-	return strings.TrimLeft(strings.Replace(string(rune('0'+i%10)), "", "", 0), "")
+	return strconv.Itoa(i)
 }

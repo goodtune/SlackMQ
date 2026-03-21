@@ -2,6 +2,7 @@ package broker
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	"github.com/garysassano/slackmq/pkg/protocol"
@@ -191,5 +192,5 @@ func (r *Redelivery) fetchMessageText(ctx context.Context, channelID, ts string)
 			return m.Text, nil
 		}
 	}
-	return "", nil
+	return "", fmt.Errorf("message not found: channel=%s ts=%s", channelID, ts)
 }

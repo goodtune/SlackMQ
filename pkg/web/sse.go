@@ -41,12 +41,13 @@ func (b *SSEBroadcaster) Subscribe() *SSEClient {
 	return client
 }
 
-// Unsubscribe removes an SSE client.
+// Unsubscribe removes an SSE client and closes both its channels.
 func (b *SSEBroadcaster) Unsubscribe(client *SSEClient) {
 	b.mu.Lock()
 	if _, ok := b.clients[client]; ok {
 		delete(b.clients, client)
 		close(client.done)
+		close(client.ch)
 	}
 	b.mu.Unlock()
 }

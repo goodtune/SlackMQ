@@ -18,6 +18,8 @@ import (
 	"github.com/slack-go/slack/socketmode"
 )
 
+var version = "dev"
+
 func main() {
 	configPath := flag.String("config", "smqbroker.yaml", "path to config file")
 	flag.Parse()
@@ -25,8 +27,12 @@ func main() {
 	// Load configuration.
 	cfg, err := config.Load(*configPath)
 	if err != nil {
-		// Fall back to defaults if no config file exists.
-		cfg = config.Default()
+		if os.IsNotExist(err) {
+			cfg = config.Default()
+		} else {
+			logger := zerolog.New(os.Stderr).With().Timestamp().Logger()
+			logger.Fatal().Err(err).Msg("failed to load config")
+		}
 	}
 
 	// Set up zerolog.

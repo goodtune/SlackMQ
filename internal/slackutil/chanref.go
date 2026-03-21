@@ -2,8 +2,8 @@ package slackutil
 
 import "regexp"
 
-// channelRefPattern matches Slack channel references like "<#C0123ABCD|deployments>".
-var channelRefPattern = regexp.MustCompile(`<#(C[A-Z0-9]+)\|([^>]+)>`)
+// channelRefPattern matches Slack channel references like "<#C0123ABCD|deployments>" or "<#G0123ABCD|private-group>".
+var channelRefPattern = regexp.MustCompile(`<#([CG][A-Z0-9]+)\|([^>]+)>`)
 
 // ChannelRef represents a parsed Slack channel reference.
 type ChannelRef struct {
