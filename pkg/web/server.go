@@ -15,6 +15,9 @@ import (
 //go:embed static/*
 var staticFS embed.FS
 
+// Version is the broker version, set via -ldflags at build time.
+var Version = "dev"
+
 // Server is the SlackMQ web dashboard HTTP server.
 type Server struct {
 	broker     *broker.Broker

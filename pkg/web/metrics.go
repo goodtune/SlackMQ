@@ -160,10 +160,12 @@ func (m *Metrics) HandleEvent(event broker.Event) {
 	case broker.EventAcked:
 		m.messagesAcked.WithLabelValues(topic, queue).Inc()
 		m.activeDeliveries.WithLabelValues(topic, queue).Dec()
-		if !event.Timestamp.IsZero() {
-			duration := time.Since(event.Timestamp).Seconds()
-			if duration > 0 {
-				m.processingDuration.WithLabelValues(topic, queue).Observe(duration)
+		// Use processing_duration_seconds from event detail if provided by the broker,
+		// rather than computing time.Since(event.Timestamp) which measures time since
+		// the event was created, not the actual processing duration.
+		if event.Detail != nil {
+			if d, ok := event.Detail["processing_duration_seconds"].(float64); ok && d > 0 {
+				m.processingDuration.WithLabelValues(topic, queue).Observe(d)
 			}
 		}
 

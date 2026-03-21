@@ -178,7 +178,7 @@ func (s *Server) handleStats(w http.ResponseWriter, r *http.Request) {
 		Queues: queues,
 		Broker: BrokerStats{
 			UptimeSeconds: uptimeSeconds,
-			Version:       "0.1.0",
+			Version:       Version,
 		},
 	}
 

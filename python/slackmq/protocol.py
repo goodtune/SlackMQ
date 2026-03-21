@@ -30,8 +30,13 @@ class BrokerMetadata:
 
     @classmethod
     def from_json(cls, text: str) -> BrokerMetadata:
-        """Deserialise from the JSON body of a thread reply."""
+        """Deserialise from the JSON body of a thread reply.
+
+        Raises ValueError if the JSON does not contain the ``smq_meta`` flag.
+        """
         data = json.loads(text)
+        if not data.get("smq_meta"):
+            raise ValueError("not a broker metadata message (missing smq_meta flag)")
         return cls(
             source_channel=data["source_channel"],
             source_ts=data["source_ts"],

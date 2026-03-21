@@ -208,7 +208,7 @@ class Consumer:
             # Clean up :eyes: so the message becomes eligible again
             try:
                 self._client.reactions_remove(
-                    channel=self._channel_id,
+                    channel=self._channel,
                     timestamp=ts,
                     name="eyes",
                 )
@@ -230,7 +230,7 @@ class Consumer:
         if not self._wait_for_lock(ts):
             try:
                 self._client.reactions_remove(
-                    channel=self._channel_id,
+                    channel=self._channel,
                     timestamp=ts,
                     name="eyes",
                 )

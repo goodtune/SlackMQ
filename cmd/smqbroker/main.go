@@ -80,13 +80,17 @@ func main() {
 	// Create control-plane handler.
 	ctrl := control.NewHandler(slackClient, b.EventBus(), store, cfg.Control.Channel)
 
-	// Create and start web server in a goroutine.
-	webServer := web.NewServer(b, store, b.EventBus(), cfg.Metrics.Port)
-	go func() {
-		if err := webServer.Start(ctx); err != nil {
-			logger.Error().Err(err).Msg("web server error")
-		}
-	}()
+	// Create and start web server in a goroutine (only if metrics/web enabled).
+	var webServer *web.Server
+	if cfg.Metrics.Enabled {
+		web.Version = version
+		webServer = web.NewServer(b, store, b.EventBus(), cfg.Metrics.Port)
+		go func() {
+			if err := webServer.Start(ctx); err != nil {
+				logger.Error().Err(err).Msg("web server error")
+			}
+		}()
+	}
 
 	// Start Socket Mode client in a goroutine.
 	go func() {
@@ -114,8 +118,10 @@ func main() {
 	// Cancel the root context to stop all goroutines.
 	cancel()
 
-	if err := webServer.Shutdown(context.Background()); err != nil {
-		logger.Error().Err(err).Msg("web server shutdown error")
+	if webServer != nil {
+		if err := webServer.Shutdown(context.Background()); err != nil {
+			logger.Error().Err(err).Msg("web server shutdown error")
+		}
 	}
 
 	if err := b.Shutdown(context.Background()); err != nil {

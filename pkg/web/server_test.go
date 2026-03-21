@@ -179,8 +179,8 @@ func TestGetStats(t *testing.T) {
 	if q.Delivered != 1 {
 		t.Fatalf("expected delivered=1, got %d", q.Delivered)
 	}
-	if resp.Broker.Version != "0.1.0" {
-		t.Fatalf("expected version 0.1.0, got %s", resp.Broker.Version)
+	if resp.Broker.Version == "" {
+		t.Fatal("expected non-empty version")
 	}
 	if resp.Broker.UptimeSeconds <= 0 {
 		t.Fatalf("expected positive uptime, got %f", resp.Broker.UptimeSeconds)
