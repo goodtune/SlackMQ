@@ -1,0 +1,45 @@
+slack:
+  bot_token: "${SLACK_BOT_TOKEN}"
+  app_token: "${SLACK_APP_TOKEN}"
+  socket_mode: true
+
+broker:
+  poll_interval: 5s
+  claim_timeout: 60s
+  processing_timeout: 300s
+  max_attempts: 3
+
+state:
+  driver: sqlite
+  sqlite:
+    path: "./smqbroker.db"
+
+control:
+  channel: "#smq-ctrl"
+  daily_digest:
+    enabled: true
+    time: "09:00"
+    timezone: "Australia/Sydney"
+  stall_warnings:
+    enabled: true
+    threshold_pct: 80
+  app_home:
+    enabled: true
+    refresh_on_open: true
+  bookmarks:
+    prometheus_url: "http://localhost:9090/metrics"
+    docs_url: ""
+    config_url: ""
+  notifications:
+    dead_letter: true
+    subscription_changes: true
+    broker_lifecycle: true
+    consumer_stalls: true
+
+logging:
+  level: info
+  format: json
+
+metrics:
+  enabled: true
+  port: 9090

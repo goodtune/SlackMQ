@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "slackmq"
+version = "0.1.0"
+description = "SlackMQ Python SDK - Message queue over Slack"
+requires-python = ">=3.11"
+dependencies = [
+    "slack-sdk>=3.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-asyncio>=0.21",
+]
